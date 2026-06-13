@@ -1,0 +1,138 @@
+# =============================================================================
+# LLM Query Router Configuration
+# =============================================================================
+# All runtime settings are externalized here for environment-specific overrides.
+# Override the config path via the LLM_ROUTER_CONFIG environment variable.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Model Configuration
+# Defines each available model tier with its identifier, context window, and cost.
+# -----------------------------------------------------------------------------
+models:
+  haiku:
+    model_id: "claude-haiku-4-5"
+    display_name: "Claude Haiku 4.5"
+    max_context_tokens: 200000
+    cost_per_million_input: 1.0
+    cost_per_million_output: 5.0
+  sonnet:
+    model_id: "claude-sonnet-4-6"
+    display_name: "Claude Sonnet 4.6"
+    max_context_tokens: 1000000
+    cost_per_million_input: 3.0
+    cost_per_million_output: 15.0
+  opus:
+    model_id: "claude-opus-4-8"
+    display_name: "Claude Opus 4.8"
+    max_context_tokens: 1000000
+    cost_per_million_input: 5.0
+    cost_per_million_output: 25.0
+
+# -----------------------------------------------------------------------------
+# Routing Thresholds
+# Complexity scores range from 0.0 (trivial) to 1.0 (maximum complexity).
+# Queries with scores at or below haiku_max_threshold route to Haiku.
+# Queries with scores at or below sonnet_max_threshold route to Sonnet.
+# Queries with scores above sonnet_max_threshold route to Opus.
+# -----------------------------------------------------------------------------
+routing:
+  haiku_max_threshold: 0.3
+  sonnet_max_threshold: 0.7
+
+# -----------------------------------------------------------------------------
+# Complexity Analysis Configuration
+# Weights must sum to 1.0 — they control how much each signal contributes.
+# -----------------------------------------------------------------------------
+analysis:
+  weights:
+    length: 0.15
+    vocabulary: 0.15
+    domain_keywords: 0.20
+    question_type: 0.15
+    code_math_presence: 0.20
+    multi_step_reasoning: 0.15
+  # Word count thresholds for length-based scoring
+  length_thresholds:
+    short: 50
+    medium: 200
+    long: 500
+  # Keyword lists for domain-specific complexity detection
+  domain_keywords:
+    technical:
+      - "algorithm"
+      - "architecture"
+      - "implementation"
+      - "optimization"
+      - "concurrency"
+      - "distributed"
+      - "microservices"
+      - "infrastructure"
+      - "scalability"
+      - "throughput"
+    academic:
+      - "hypothesis"
+      - "methodology"
+      - "empirical"
+      - "theorem"
+      - "proof"
+      - "dissertation"
+      - "epistemology"
+      - "ontology"
+      - "axiom"
+      - "corollary"
+    code_indicators:
+      - "```"
+      - "def "
+      - "class "
+      - "function"
+      - "import "
+      - "return "
+      - "async "
+      - "await "
+      - "lambda"
+      - "interface"
+    math_indicators:
+      - "equation"
+      - "integral"
+      - "derivative"
+      - "matrix"
+      - "probability"
+      - "variance"
+      - "eigenvalue"
+      - "gradient"
+      - "sigmoid"
+      - "logarithm"
+    multi_step_indicators:
+      - "step by step"
+      - "first,"
+      - "then,"
+      - "finally,"
+      - "compare and contrast"
+      - "analyze"
+      - "evaluate"
+      - "pros and cons"
+      - "trade-offs"
+      - "break down"
+      - "explain in detail"
+      - "walk me through"
+
+# -----------------------------------------------------------------------------
+# Anthropic API Client Configuration
+# The API key is read from the ANTHROPIC_API_KEY environment variable.
+# -----------------------------------------------------------------------------
+client:
+  max_retries: 3
+  timeout_seconds: 60.0
+  max_tokens_default: 4096
+
+# -----------------------------------------------------------------------------
+# Logging Configuration
+# Level controls verbosity: DEBUG > INFO > WARNING > ERROR
+# Format: "json" for machine parsing, "text" for human readability
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  format: "json"
+  include_timestamp: true
+  log_file: null

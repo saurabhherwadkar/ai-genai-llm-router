@@ -1,0 +1,64 @@
+# Project metadata and build configuration for the LLM Query Router
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-router"
+version = "0.1.0"
+description = "Routes LLM queries to the appropriate Claude model based on complexity analysis"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.109.0",
+    "pyyaml>=6.0.2",
+    "pydantic>=2.11.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-mock>=3.14.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+
+# Hatchling build configuration pointing to the source directory
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_router"]
+
+# Pytest configuration for test discovery and async mode
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "--strict-markers"
+
+# Ruff linter and formatter configuration
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "S", "B"]
+ignore = ["S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["llm_router"]
+
+# Mypy strict type checking configuration
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+
+# Coverage configuration targeting 90%+ coverage
+[tool.coverage.run]
+source = ["src/llm_router"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
