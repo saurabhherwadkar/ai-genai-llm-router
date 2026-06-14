@@ -150,6 +150,67 @@ All routing behavior is controlled by `config/settings.yaml`:
 - **Change log level** — Set `logging.level` to `DEBUG` for detailed diagnostics or `ERROR` for production silence
 - **Adjust API behavior** — Modify `client.max_retries` and `client.timeout_seconds` for your network conditions
 
+## End-to-End Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           USER QUERY INPUT                                   │
+│                  "Compare quicksort and mergesort..."                        │
+└─────────────────────────────┬───────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  1. INPUT VALIDATION  (validators.py)                                        │
+│     • Sanitize and validate query text                                       │
+│     • Create immutable Query dataclass                                       │
+└─────────────────────────────┬───────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  2. COMPLEXITY ANALYSIS  (analyzer/complexity.py + analyzer/signals.py)       │
+│                                                                              │
+│  ┌───────────┐ ┌───────────┐ ┌───────────┐ ┌───────────┐ ┌────┐ ┌────┐    │
+│  │  Length   │ │  Vocab    │ │  Domain   │ │  Question │ │Code│ │Multi│    │
+│  │  Signal   │ │  Signal   │ │  Keywords │ │   Type    │ │Math│ │Step │    │
+│  │  (0.15)   │ │  (0.10)   │ │  (0.25)   │ │  (0.20)   │ │(.20)│ │(.10)│    │
+│  └─────┬─────┘ └─────┬─────┘ └─────┬─────┘ └─────┬─────┘ └──┬─┘ └──┬─┘    │
+│        │              │              │              │           │       │      │
+│        └──────────────┴──────────────┴──────┬──────┴───────────┴───────┘      │
+│                                             │                                 │
+│                                             ▼                                 │
+│                                   Weighted Aggregate                          │
+│                                   Score (0.0 – 1.0)                           │
+└─────────────────────────────────────────────┬───────────────────────────────┘
+                                              │
+                                              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  3. TIER SELECTION  (router/router.py)                                       │
+│                                                                              │
+│     Score ≤ 0.3 ──────► HAIKU    (fast, low cost)                            │
+│     Score ≤ 0.7 ──────► SONNET   (balanced)                                  │
+│     Score > 0.7 ──────► OPUS     (most capable)                              │
+└─────────────────────────────────────────────┬───────────────────────────────┘
+                                              │
+                                              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  4. API DISPATCH  (client/anthropic_client.py)                                │
+│                                                                              │
+│     • Send query to selected Claude model via Anthropic SDK                  │
+│     • Retry on transient failures (rate limit, network)                      │
+│     • Structured error handling with typed exceptions                        │
+└─────────────────────────────────────────────┬───────────────────────────────┘
+                                              │
+                                              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  5. RESPONSE  (models/data_models.py → RouterResponse)                       │
+│                                                                              │
+│     • Model answer text                                                      │
+│     • Token usage (input / output)                                           │
+│     • Estimated cost in USD                                                  │
+│     • Selected model ID and tier                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
 ## Architecture Decisions
 
 - **Pydantic v2** for configuration validation — catches invalid settings at startup, not runtime
