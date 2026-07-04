@@ -1,42 +1,37 @@
-# Project metadata and build configuration for the LLM Query Router
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[project]
-name = "llm-router"
+[tool.poetry]
+name = "ai-genai-llm-router"
 version = "0.1.0"
 description = "Routes LLM queries to the appropriate Claude model based on complexity analysis"
-requires-python = ">=3.11"
-dependencies = [
-    "anthropic>=0.109.0",
-    "pyyaml>=6.0.2",
-    "pydantic>=2.11.0",
-]
+authors = ["Saurabh Herwadkar"]
+readme = "README.md"
+license = "MIT"
+packages = [{include = "llm_router", from = "src"}]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.3.0",
-    "pytest-cov>=6.0.0",
-    "pytest-asyncio>=0.24.0",
-    "pytest-mock>=3.14.0",
-    "ruff>=0.8.0",
-    "mypy>=1.13.0",
-]
+[tool.poetry.dependencies]
+python = "^3.12"
+anthropic = "^0.49.0"
+pyyaml = "^6.0.2"
+pydantic = "^2.11.0"
 
-# Hatchling build configuration pointing to the source directory
-[tool.hatch.build.targets.wheel]
-packages = ["src/llm_router"]
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-cov = "^6.0.0"
+pytest-asyncio = "^0.24.0"
+pytest-mock = "^3.14.0"
+ruff = "^0.8.0"
+mypy = "^1.14.0"
 
-# Pytest configuration for test discovery and async mode
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 addopts = "--strict-markers"
 
-# Ruff linter and formatter configuration
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
 
@@ -47,14 +42,12 @@ ignore = ["S101"]
 [tool.ruff.lint.isort]
 known-first-party = ["llm_router"]
 
-# Mypy strict type checking configuration
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
 
-# Coverage configuration targeting 90%+ coverage
 [tool.coverage.run]
 source = ["src/llm_router"]
 omit = ["tests/*"]
