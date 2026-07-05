@@ -4,6 +4,19 @@ An intelligent query routing system that analyzes the complexity of user queries
 
 **Simple questions** go to Claude Haiku (fast, cheap). **Medium questions** go to Claude Sonnet (balanced). **Complex questions** go to Claude Opus (most capable).
 
+## Key Learning Objectives
+
+- Understand multi-model routing strategies that select different LLMs based on query complexity to balance capability with efficiency
+- Learn cost optimization techniques for LLM APIs by directing simple queries to cheaper model tiers and reserving expensive models for complex tasks
+- Explore latency-based routing principles that use faster, lighter models for straightforward requests to minimize response time
+- Build query complexity analyzers that score natural language inputs across multiple dimensions such as vocabulary, length, and domain specificity
+- Design weighted signal aggregation systems that combine independent heuristic scores into a single routing decision
+- Implement fallback and retry strategies with typed exceptions and automatic retries for resilient LLM API communication
+- Apply configuration-driven architecture patterns that externalize routing thresholds and weights for tuning without code changes
+- Use Pydantic validation to enforce runtime configuration correctness and catch invalid settings at application startup
+- Develop async API client patterns with non-blocking I/O for network-bound LLM calls using the Anthropic SDK
+- Establish structured logging and observability practices for production monitoring of routing decisions and token usage
+
 ## How It Works
 
 The router analyzes each query across **six complexity dimensions**:
@@ -72,7 +85,7 @@ ai-genai-llm-router/
 
 ### Prerequisites
 
-- Python 3.11 or higher
+- Python 3.12 or higher (< 3.14)
 - An Anthropic API key
 
 ### Installation
