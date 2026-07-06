@@ -4,7 +4,7 @@ An intelligent query routing system that analyzes the complexity of user queries
 
 **Simple questions** go to Claude Haiku (fast, cheap). **Medium questions** go to Claude Sonnet (balanced). **Complex questions** go to Claude Opus (most capable).
 
-## Key Learning Objectives
+## Objectives
 
 - Understand multi-model routing strategies that select different LLMs based on query complexity to balance capability with efficiency
 - Learn cost optimization techniques for LLM APIs by directing simple queries to cheaper model tiers and reserving expensive models for complex tasks
